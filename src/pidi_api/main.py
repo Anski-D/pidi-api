@@ -1,46 +1,75 @@
-import logging
-import logging.config
 import os
-from pathlib import Path
 
-import yaml
+from fastapi import FastAPI
 from dotenv import load_dotenv
-from quart import Quart
 
-LOGGING_CONFIG = "logging_docker.yaml" if Path(".docker").exists() else "logging.yaml"
+from pidi_api.pihole_control import AuthManager, PiholeController
+from pidi_api.models import DnsStatus, ClientStatus
+
 ENV_FILE = ".env"
 load_dotenv(ENV_FILE)
 API_URL = os.environ["API_URL"]
 API_PASSWORD = os.environ["API_PASSWORD"]
 
+app = FastAPI()
 
-def _setup_logging() -> logging.Logger:
-    with open(LOGGING_CONFIG) as f:
-        config = yaml.safe_load(f)
+auth_manager = AuthManager(API_URL, API_PASSWORD)
+pihole_controller = PiholeController(auth_manager)
+dns_manager = pihole_controller.get_dns_manager()
 
-    logging.config.dictConfig(config)
 
-    return logging.getLogger(
-        getattr(__spec__, "parent", None) or Path(__file__).parent.name
+@app.get("/dns/status")
+def dns_status() -> DnsStatus:
+    return dns_manager.check_blocking()
+
+
+@app.get("/dns/enable")
+def dns_enable() -> DnsStatus:
+    dns_manager.enable_blocking()
+
+    return dns_manager.check_blocking()
+
+
+@app.get("/dns/disable/{period}")
+def dns_disable(period: int) -> DnsStatus:
+    dns_manager.disable_blocking(period)
+
+    return dns_manager.check_blocking()
+
+
+@app.get("/client/status/{client}")
+def client_status(client: str) -> ClientStatus:
+    return ClientStatus(
+        client=client,
+        timer=pihole_controller.query_client_remaining_period(client),
     )
 
 
-log = _setup_logging()
+@app.get("/client/enable/{client}")
+def client_enable(client: str) -> ClientStatus:
+    pihole_controller.enable_client(client)
+
+    return ClientStatus(
+        client=client,
+        timer=pihole_controller.query_client_remaining_period(client),
+    )
 
 
-def create_app() -> Quart:
-    log.info("======================")
-    log.info("=== PIHOLE-DISABLE ===")
-    log.info("======================")
-    log.info("Creating Quart (Flask) app")
+@app.get("/client/disable/{client}")
+def client_disable(client: str, period: int) -> ClientStatus:
+    pihole_controller.increase_disable_period(client, period)
 
-    return Quart(__name__)
+    return ClientStatus(
+        client=client,
+        timer=pihole_controller.query_client_remaining_period(client),
+    )
 
 
-app = create_app()
+@app.put("/client/disable/{client}")
+def client_disable(client: str, period: int) -> ClientStatus:
+    pihole_controller.disable_client(client, period)
 
-import pidi_api.views  # noqa: F401
-
-if __name__ == "__main__":
-    app = create_app()
-    app.run(debug=True)
+    return ClientStatus(
+        client=client,
+        timer=pihole_controller.query_client_remaining_period(client),
+    )
