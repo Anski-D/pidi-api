@@ -1,6 +1,6 @@
 import pytest
 
-from pihole_disable.utils import _check_client, _clean_period_value
+from pidi_api.utils import _check_client, _clean_period_value
 
 
 @pytest.mark.parametrize(

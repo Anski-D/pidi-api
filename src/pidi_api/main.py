@@ -39,7 +39,7 @@ def create_app() -> Quart:
 
 app = create_app()
 
-import pihole_disable.views  # noqa: F401
+import pidi_api.views  # noqa: F401
 
 if __name__ == "__main__":
     app = create_app()

@@ -1,11 +1,11 @@
 from quart import Response, redirect, render_template, request, url_for
 
-from pihole_disable.main import API_PASSWORD, API_URL, app
-from pihole_disable.pihole_control import (
+from pidi_api.main import API_PASSWORD, API_URL, app
+from pidi_api.pihole_control import (
     AuthManager,
     PiholeController,
 )
-from pihole_disable.utils import _check_client, _clean_period_value
+from pidi_api.utils import _check_client, _clean_period_value
 
 auth_manager = AuthManager(API_URL, API_PASSWORD)
 pihole_controller = PiholeController(auth_manager)

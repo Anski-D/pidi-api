@@ -4,7 +4,7 @@ import pytest
 import pytest_responses  # noqa: F401
 from responses import matchers
 
-from pihole_disable.pihole_control import AuthManager, DnsPiholeManager
+from pidi_api.pihole_control import AuthManager, DnsPiholeManager
 
 API_URL = os.environ["API_URL"]
 API_PASSWORD = os.environ["API_PASSWORD"]

@@ -1,5 +1,5 @@
 [project]
-name = "pihole-disable"
+name = "pidi-api"
 description = "A simple-to-use web interface for temporarily disabling a local Pi-hole DNS blocker."
 dynamic = ["version"]
 license="MIT"
