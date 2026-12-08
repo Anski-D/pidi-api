@@ -9,6 +9,8 @@ from typing import Protocol
 import requests
 import urllib3
 
+from pidi_api.models import DnsStatus
+
 log = logging.getLogger(__name__)
 urllib3.disable_warnings()
 
@@ -90,7 +92,7 @@ class DnsPiholeManager(PiholeManager):
     _path = "/dns/blocking"
 
     @requires_auth
-    def check_blocking(self) -> dict[str, bool | int]:
+    def check_blocking(self) -> DnsStatus:
         response = json.loads(
             requests.request(
                 "GET",
@@ -101,10 +103,10 @@ class DnsPiholeManager(PiholeManager):
             ).text,
         )
 
-        return {
-            "blocking": response["blocking"] == "enabled",
-            "timer": response["timer"] or 0,
-        }
+        return DnsStatus(
+            blocked=response["blocking"] == "enabled",
+            timer=response["timer"] or 0,
+        )
 
     @requires_auth
     def disable_blocking(self, period: float) -> None:
@@ -126,10 +128,10 @@ class DnsPiholeManager(PiholeManager):
         current_status = self.check_blocking()
         log.info(
             "Increasing disable period from %s to %s minutes",
-            round(current_status["timer"] / 60),
-            round(current_status["timer"] / 60 + period),
+            round(current_status.timer / 60),
+            round(current_status.timer / 60 + period),
         )
-        self.disable_blocking(current_status["timer"] / 60 + period)
+        self.disable_blocking(current_status.timer / 60 + period)
 
     @requires_auth
     def enable_blocking(self) -> None:
