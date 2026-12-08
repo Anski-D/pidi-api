@@ -11,10 +11,10 @@ readme = "README.md"
 repository = "https://github.com/Anski-D/pihole-disable"
 requires-python = ">=3.13"
 dependencies = [
-    "hypercorn>=0.18.0",
+    "fastapi[standard]>=0.165.2",
+    "pydantic>=2.14.4",
     "python-dotenv>=1.2.2",
     "pyyaml>=6.0.3",
-    "quart>=0.20.0",
     "requests>=2.33.1",
     "urllib3>=2.6.3",
 ]
