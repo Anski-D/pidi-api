@@ -1,12 +1,19 @@
-def _clean_period_value(period: int | str) -> int:
+def clean_period_value(period: int | str) -> int:
     return max(0, int(period))
 
 
-def _check_client(_client: str) -> bool:
-    if len(_client) > 4 * 3 + 3:
+def validate_client(client: str) -> str | None:
+    if _check_client(client):
+        return client
+
+    return None
+
+
+def _check_client(client: str) -> bool:
+    if len(client) > 4 * 3 + 3:
         return False
 
-    if len(client_parts := _client.split(".")) != 4:
+    if len(client_parts := client.split(".")) != 4:
         return False
 
     if any(not part.isdigit() for part in client_parts):

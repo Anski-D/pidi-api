@@ -1,10 +1,10 @@
 import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, BackgroundTasks
 from dotenv import load_dotenv
 
 from pidi_api.pihole_control import AuthManager, PiholeController
-from pidi_api.models import DnsStatus, ClientStatus
+from pidi_api.models import DisableRequest, DnsStatus, ClientStatus
 
 ENV_FILE = ".env"
 load_dotenv(ENV_FILE)
@@ -55,9 +55,9 @@ def client_enable(client: str) -> ClientStatus:
     )
 
 
-@app.get("/client/disable/{client}")
-def client_disable(client: str, period: int) -> ClientStatus:
-    pihole_controller.increase_disable_period(client, period)
+@app.get("/client/disable/{client}/{period}")
+async def client_disable(client: str, period: int, background_tasks: BackgroundTasks) -> ClientStatus:
+    background_tasks.add_task(pihole_controller.increase_disable_period, client, period)
 
     return ClientStatus(
         client=client,
@@ -65,11 +65,20 @@ def client_disable(client: str, period: int) -> ClientStatus:
     )
 
 
-@app.put("/client/disable/{client}")
-def client_disable(client: str, period: int) -> ClientStatus:
-    pihole_controller.disable_client(client, period)
+@app.put("/disable")
+async def disable(request: DisableRequest, background_tasks: BackgroundTasks) -> DnsStatus | ClientStatus:
+    if request.device and request.client is not None:
+        background_tasks.add_task(
+            pihole_controller.disable_client,
+            request.client,
+            request.period,
+        )
 
-    return ClientStatus(
-        client=client,
-        timer=pihole_controller.query_client_remaining_period(client),
-    )
+        return ClientStatus(
+            client=request.client,
+            timer=pihole_controller.query_client_remaining_period(request.client),
+        )
+
+    dns_manager.increase_disable_period(request.period)
+
+    return dns_manager.check_blocking()
