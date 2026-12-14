@@ -1,8 +1,16 @@
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, Field, computed_field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from pidi_api.utils import validate_client
+
+
+class Settings(BaseSettings):
+    api_url: str
+    api_password: str
+
+    model_config = SettingsConfigDict(env_file=".env")
 
 
 class DnsStatus(BaseModel):
