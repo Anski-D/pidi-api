@@ -39,8 +39,8 @@ def client_status(client: str) -> ClientStatus:
 
 
 @app.get("/client/enable/{client}")
-def client_enable(client: str) -> ClientStatus:
-    pihole_controller.enable_client(client)
+async def client_enable(client: str) -> ClientStatus:
+    await pihole_controller.enable_client(client)
 
     return ClientStatus(
         client=client,
