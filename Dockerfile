@@ -60,11 +60,10 @@ USER nonroot
 WORKDIR /app
 
 # Prepare a logs directory
-RUN ["mkdir", "logs"]
 RUN ["touch", ".docker"]
 
 # Health check
 HEALTHCHECK CMD curl -f http://localhost:8888 || exit 1
 
 # Run the app
-CMD ["hypercorn", "pihole_disable.main:app", "-b", "0.0.0.0:8888"]
+CMD ["uvicorn", "pidi_api.main:app", "--host", "0.0.0.0", "--port", "8888"]

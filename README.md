@@ -110,7 +110,7 @@ pip install .
 
 This installs `pihole-disable` and the required dependencies (including the webserver package, `hypercorn`).
 
-There are three helper scripts provided, `run_pihole-disable.sh`, `stop_pihole-disable.sh`, and `restart_pihole-disable.sh`, which respectively run, stop, and restart `pihole-disable`. These are not mandatory, but should be used as a reference for how to run the app. There are some lines at the top of the `run_pihole-disable.sh` script that can be modified as necessary.
+There are three helper scripts provided, `run_pidi-api.sh`, `stop_pidi-api.sh`, and `restart_pidi-api.sh`, which respectively run, stop, and restart `pihole-disable`. These are not mandatory, but should be used as a reference for how to run the app. There are some lines at the top of the `run_pidi-api.sh` script that can be modified as necessary.
 
 Alternatively, the app can be launched directly from the command line or a custom launch script used.
 

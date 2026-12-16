@@ -1,17 +1,10 @@
 #!/usr/bin/env bash
-LOG_DIR=logs
-LOG_FILE=.pihole-disable.log
-LOG=$LOG_DIR/$LOG_FILE
+LOG=.pidi-api.log
 PID_FILE=.pid
 
-if [ ! -d $LOG_DIR ]
-then
-  mkdir $LOG_DIR
-fi
-
-echo "======================" | tee -a $LOG
-echo "=== PIHOLE-DISABLE ===" | tee -a $LOG
-echo "======================" | tee -a $LOG
+echo "================" | tee -a $LOG
+echo "=== PIDI-API ===" | tee -a $LOG
+echo "================" | tee -a $LOG
 
 if [ -f $PID_FILE ]
 then
