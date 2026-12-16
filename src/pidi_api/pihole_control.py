@@ -40,7 +40,7 @@ class AuthManager:
         self.authenticate()
 
     def __repr__(self) -> str:
-        return f"{type(self).__name__}({self.api_url}, {type(self._password)})"
+        return f"{type(self).__name__}({self.api_url}, {type(self._password).__name__})"
 
     @property
     def headers(self) -> dict[str, str]:
@@ -109,7 +109,7 @@ class DnsPiholeManager(PiholeManager):
         )
 
     @requires_auth
-    def disable_blocking(self, period: float) -> None:
+    def disable_blocking(self, period: float | int) -> None:
         log.info("Disabling blocking for %s minutes", round(period))
         payload = {
             "blocking": False,
@@ -124,7 +124,7 @@ class DnsPiholeManager(PiholeManager):
             verify=False,
         )
 
-    def increase_disable_period(self, period: float) -> None:
+    def increase_disable_period(self, period: float | int) -> None:
         current_status = self.check_blocking()
         log.info(
             "Increasing disable period from %s to %s minutes",
@@ -272,7 +272,7 @@ class DisabledClient:
     def client(self) -> str:
         return self._client_manager.client
 
-    async def client_disable_pihole(self, period: float) -> None:
+    async def client_disable_pihole(self, period: float | int) -> None:
         self._period = period  # In seconds
         log.info(
             "Removing %s from Pihole blocking for %d seconds", self.client, self._period
@@ -314,7 +314,7 @@ class PiholeController:
     def get_dns_manager(self) -> DnsPiholeManager:
         return self._dns_manager
 
-    async def disable_client(self, client: str, period: float) -> None:
+    async def disable_client(self, client: str, period: float | int) -> None:
         disabled_client = self._disabled_clients.get(client)
         if disabled_client:
             disabled_client.cancel_sleep()
@@ -327,7 +327,7 @@ class PiholeController:
         if period > 0:
             await disabled_client.client_disable_pihole(60 * period)
 
-    async def increase_disable_period(self, client: str, period: float) -> None:
+    async def increase_disable_period(self, client: str, period: float | int) -> None:
         log.info("Increasing disable period for %s by %s minutes", client, period)
         await self.disable_client(
             client, self.query_client_remaining_period(client) / 60 + period
