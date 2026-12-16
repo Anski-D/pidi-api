@@ -1,20 +1,11 @@
-import os
-
 from fastapi import FastAPI, BackgroundTasks
-from dotenv import load_dotenv
 
 from pidi_api.pihole_control import AuthManager, PiholeController
 from pidi_api.models import DisableRequest, DnsStatus, ClientStatus, Settings
 
-# ENV_FILE = ".env"
-# load_dotenv(ENV_FILE)
-# API_URL = os.environ["API_URL"]
-# API_PASSWORD = os.environ["API_PASSWORD"]
-
 app = FastAPI()
 
 settings = Settings()
-# auth_manager = AuthManager(API_URL, API_PASSWORD)
 auth_manager = AuthManager(settings.api_url, settings.api_password)
 pihole_controller = PiholeController(auth_manager)
 dns_manager = pihole_controller.get_dns_manager()
