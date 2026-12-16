@@ -24,7 +24,7 @@ class ClientStatus(BaseModel):
 
     @computed_field
     @property
-    def blocked(self) -> bool:
+    def blocking(self) -> bool:
         return not self.timer > 0
 
 
