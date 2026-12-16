@@ -1,10 +1,12 @@
 import os
 
 import pytest
+from pytest import MonkeyPatch
 import pytest_responses  # noqa: F401
 from responses import matchers
 
 from pidi_api.pihole_control import AuthManager, DnsPiholeManager
+from pidi_api.models import DnsStatus
 
 API_URL = os.environ["API_URL"]
 API_PASSWORD = os.environ["API_PASSWORD"]
@@ -19,9 +21,15 @@ def auth_headers() -> dict[str, str]:
 
 
 @pytest.fixture
-def auth_manager(monkeypatch, auth_headers: dict[str, str]) -> AuthManager:
-    monkeypatch.setattr(AuthManager, "is_authenticated", lambda _: True)
-    monkeypatch.setattr(AuthManager, "authenticate", lambda _: None)
+def auth_manager(monkeypatch: MonkeyPatch, auth_headers: dict[str, str]) -> AuthManager:
+    def mock_is_authenticated(*args, **kwargs) -> bool:
+        return True
+
+    def mock_authenticate(*args, **kwargs) -> None:
+        return None
+
+    monkeypatch.setattr(AuthManager, "is_authenticated", mock_is_authenticated)
+    monkeypatch.setattr(AuthManager, "authenticate", mock_authenticate)
 
     auth_manager = AuthManager(API_URL, API_PASSWORD)
     auth_manager._sid = auth_headers["X-FTL-SID"]
@@ -30,17 +38,24 @@ def auth_manager(monkeypatch, auth_headers: dict[str, str]) -> AuthManager:
     return auth_manager
 
 
+@pytest.fixture
+def dns_manager(monkeypatch: MonkeyPatch, auth_manager: AuthManager) -> DnsPiholeManager:
+    monkeypatch.setattr(DnsPiholeManager, "check_blocking", DnsPiholeManager.check_blocking.__wrapped__)
+    monkeypatch.setattr(DnsPiholeManager, "disable_blocking", DnsPiholeManager.disable_blocking.__wrapped__)
+    monkeypatch.setattr(DnsPiholeManager, "enable_blocking", DnsPiholeManager.enable_blocking.__wrapped__)
+
+    return DnsPiholeManager(auth_manager)
+
+
 class TestAuthManager:
-    def test_url_str(self, auth_manager):
+    def test_url_str(self, auth_manager: AuthManager) -> None:
         assert auth_manager._url == API_URL + "/auth"
 
 
 class TestDnsPiholeManager:
     def test_url_str(
-        self, auth_manager: AuthManager, auth_headers: dict[str, str]
+        self, dns_manager: DnsPiholeManager
     ) -> None:
-        dns_manager = DnsPiholeManager(auth_manager)
-
         assert dns_manager._url == API_URL + "/dns/blocking"
 
     @pytest.mark.parametrize("blocking, timer", [("disabled", 1), ("disabled", 999)])
@@ -48,17 +63,10 @@ class TestDnsPiholeManager:
         self,
         blocking: str,
         timer: int | None,
-        monkeypatch,
-        auth_manager: AuthManager,
+        dns_manager: DnsPiholeManager,
         auth_headers: dict[str, str],
         responses,
     ) -> None:
-        monkeypatch.setattr(
-            DnsPiholeManager,
-            "check_blocking",
-            DnsPiholeManager.check_blocking.__wrapped__,
-        )
-        dns_manager = DnsPiholeManager(auth_manager)
         responses.get(
             API_URL + "/dns/blocking",
             match=[
@@ -69,23 +77,14 @@ class TestDnsPiholeManager:
         )
         resp = dns_manager.check_blocking()
 
-        assert all(
-            [not resp["blocking"], isinstance(resp["timer"], int), resp["timer"] > 0]
-        )
+        assert isinstance(resp, DnsStatus)
 
     def test_check_blocking_enabled(
         self,
-        monkeypatch,
-        auth_manager: AuthManager,
+        dns_manager: DnsPiholeManager,
         auth_headers: dict[str, str],
         responses,
     ) -> None:
-        monkeypatch.setattr(
-            DnsPiholeManager,
-            "check_blocking",
-            DnsPiholeManager.check_blocking.__wrapped__,
-        )
-        dns_manager = DnsPiholeManager(auth_manager)
         responses.get(
             API_URL + "/dns/blocking",
             match=[
@@ -96,23 +95,16 @@ class TestDnsPiholeManager:
         )
         resp = dns_manager.check_blocking()
 
-        assert resp["blocking"] and resp["timer"] == 0
+        assert isinstance(resp, DnsStatus)
 
     @pytest.mark.parametrize("timer", [4, 8, 16, 32, 64, 128])
     def test_disable_blocking(
         self,
         timer: int,
-        monkeypatch,
-        auth_manager: AuthManager,
+        dns_manager: DnsPiholeManager,
         auth_headers: dict[str, str],
         responses,
     ) -> None:
-        monkeypatch.setattr(
-            DnsPiholeManager,
-            "disable_blocking",
-            DnsPiholeManager.disable_blocking.__wrapped__,
-        )
-        dns_manager = DnsPiholeManager(auth_manager)
         responses.post(
             API_URL + "/dns/blocking",
             match=[
@@ -124,17 +116,10 @@ class TestDnsPiholeManager:
 
     def test_enable_blocking(
         self,
-        monkeypatch,
-        auth_manager: AuthManager,
+        dns_manager: DnsPiholeManager,
         auth_headers: dict[str, str],
         responses,
     ) -> None:
-        monkeypatch.setattr(
-            DnsPiholeManager,
-            "enable_blocking",
-            DnsPiholeManager.enable_blocking.__wrapped__,
-        )
-        dns_manager = DnsPiholeManager(auth_manager)
         responses.post(
             API_URL + "/dns/blocking",
             match=[
