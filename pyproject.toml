@@ -8,7 +8,7 @@ authors = [
     { name="Dave Anscombe", email="dave.anski@gmail.com" },
 ]
 readme = "README.md"
-repository = "https://github.com/Anski-D/pihole-disable"
+repository = "https://github.com/Anski-D/pidi-api"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.165.2",
