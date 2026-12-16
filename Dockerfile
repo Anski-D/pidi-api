@@ -64,7 +64,7 @@ RUN ["mkdir", "logs"]
 RUN ["touch", ".docker"]
 
 # Health check
-HEALTHCHECK CMD curl -f http://localhost:8888 || exit 1
+HEALTHCHECK CMD curl -f http://localhost:8888/docs || exit 1
 
 # Run the app
 CMD ["uvicorn", "pidi_api.main:app", "--host", "0.0.0.0", "--port", "8888"]
