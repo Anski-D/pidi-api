@@ -13,7 +13,7 @@ handlers:
     class: logging.FileHandler
     level: DEBUG
     formatter: simple
-    filename: .pidi-api.log
+    filename: logs/.pidi-api.log
 loggers:
   pihole_disable:
     level: INFO

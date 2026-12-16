@@ -60,6 +60,7 @@ USER nonroot
 WORKDIR /app
 
 # Prepare a logs directory
+RUN ["mkdir", "logs"]
 RUN ["touch", ".docker"]
 
 # Health check

@@ -1,11 +1,11 @@
 services:
-  pihole-disable:
-    container_name: pihole-disable
+  pidi-api:
+    container_name: pidi-api
     build:
       context: .
     ports:
     # Change the first number to the port you wish to use on the host machine
-      - '5000:8888'
+      - '5005:8888'
     env_file: .env
     # Uncomment the following lines if persistent logs in a Docker volume are wanted
 #    volumes:
