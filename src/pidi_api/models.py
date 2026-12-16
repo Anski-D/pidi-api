@@ -15,12 +15,12 @@ class Settings(BaseSettings):
 
 class DnsStatus(BaseModel):
     blocked: bool
-    timer: float | int
+    timer: float | int = Field(ge=0)
 
 
 class ClientStatus(BaseModel):
     client: str
-    timer: float | int
+    timer: float | int = Field(ge=0)
 
     @computed_field
     @property
