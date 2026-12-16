@@ -1,7 +1,7 @@
 env_list = [
     { product = [
             {prefix = "3.", start = 13, stop = 14},
-            {prefix = "quart0.2", start = 0, stop = 3},
+            {prefix = "fastapi0.", start = 165, stop = 168},
     ] },
     "pre-commit",
 ]
@@ -10,10 +10,10 @@ env_list = [
 description = "run tests with pytest"
 dependency_groups = [ "test" ]
 deps = [
-    { replace = "if", condition = "factor['quart0.20']", then = ["quart>=0.20,<0.21"], extend = true },
-    { replace = "if", condition = "factor['quart0.21']", then = ["quart>=0.21,<0.22"], extend = true },
-    { replace = "if", condition = "factor['quart0.22']", then = ["quart>=0.22,<0.23"], extend = true },
-    { replace = "if", condition = "factor['quart0.23']", then = ["quart>=0.23,<0.24"], extend = true },
+    { replace = "if", condition = "factor['fastapi0.165']", then = ["fastapi[standard]>=0.165,<0.166"], extend = true },
+    { replace = "if", condition = "factor['fastapi0.166']", then = ["fastapi[standard]>=0.166,<0.167"], extend = true },
+    { replace = "if", condition = "factor['fastapi0.167']", then = ["fastapi[standard]>=0.167,<0.168"], extend = true },
+    { replace = "if", condition = "factor['fastapi0.168']", then = ["fastapi[standard]>=0.168,<0.169"], extend = true },
 ]
 commands = [["pytest", { replace = "posargs", extend = true }]]
 
