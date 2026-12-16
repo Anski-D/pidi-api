@@ -1,6 +1,6 @@
 [pytest]
 required_plugins = ["pytest-env"]
-addopts = ["--cov=pihole_disable"]
+addopts = ["--cov=pidi_api"]
 testpaths = ["tests"]
 
 [pytest_env]
