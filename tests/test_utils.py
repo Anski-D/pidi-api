@@ -1,14 +1,6 @@
 import pytest
 
-from pidi_api.utils import _check_client, _clean_period_value
-
-
-@pytest.mark.parametrize(
-    "value_in, value_out",
-    [(-1, 0), (1, 1), (10000, 10000), ("-1", 0), ("1", 1), ("10000", 10000)],
-)
-def test_clean_period_value(value_in: int | str, value_out: int) -> None:
-    assert _clean_period_value(value_in) == value_out
+from pidi_api.utils import _check_client
 
 
 class TestCheckClient:

@@ -1,7 +1,3 @@
-def clean_period_value(period: int | str) -> int:
-    return max(0, int(period))
-
-
 def validate_client(client: str) -> str | None:
     if _check_client(client):
         return client
