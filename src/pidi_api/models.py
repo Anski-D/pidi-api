@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
 
 class DnsStatus(BaseModel):
-    blocked: bool
+    blocking: bool
     timer: float | int = Field(ge=0)
 
 

@@ -104,23 +104,23 @@ class DnsPiholeManager(PiholeManager):
         )
 
         return DnsStatus(
-            blocked=response["blocking"] == "enabled",
+            blocking=response["blocking"] == "enabled",
             timer=response["timer"] or 0,
         )
 
     @requires_auth
     def disable_blocking(self, period: float | int) -> None:
         log.info("Disabling blocking for %s minutes", round(period))
-        payload = {
-            "blocking": False,
-            "timer": 60 * period,  # Period in minutes converted to seconds
-        }
+        payload = DnsStatus(
+            blocking=False,
+            timer=60 * period,
+        )
 
         requests.request(
             "POST",
             self._url,
             headers=self.auth_manager.headers,
-            json=payload,
+            json=payload.model_dump(),
             verify=False,
         )
 
