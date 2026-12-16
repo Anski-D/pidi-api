@@ -1,12 +1,12 @@
 import os
 
 import pytest
-from pytest import MonkeyPatch
 import pytest_responses  # noqa: F401
+from pytest import MonkeyPatch
 from responses import matchers
 
-from pidi_api.pihole_control import AuthManager, DnsPiholeManager
 from pidi_api.models import DnsStatus
+from pidi_api.pihole_control import AuthManager, DnsPiholeManager
 
 API_URL = os.environ["API_URL"]
 API_PASSWORD = os.environ["API_PASSWORD"]
@@ -39,10 +39,22 @@ def auth_manager(monkeypatch: MonkeyPatch, auth_headers: dict[str, str]) -> Auth
 
 
 @pytest.fixture
-def dns_manager(monkeypatch: MonkeyPatch, auth_manager: AuthManager) -> DnsPiholeManager:
-    monkeypatch.setattr(DnsPiholeManager, "check_blocking", DnsPiholeManager.check_blocking.__wrapped__)
-    monkeypatch.setattr(DnsPiholeManager, "disable_blocking", DnsPiholeManager.disable_blocking.__wrapped__)
-    monkeypatch.setattr(DnsPiholeManager, "enable_blocking", DnsPiholeManager.enable_blocking.__wrapped__)
+def dns_manager(
+    monkeypatch: MonkeyPatch, auth_manager: AuthManager
+) -> DnsPiholeManager:
+    monkeypatch.setattr(
+        DnsPiholeManager, "check_blocking", DnsPiholeManager.check_blocking.__wrapped__
+    )
+    monkeypatch.setattr(
+        DnsPiholeManager,
+        "disable_blocking",
+        DnsPiholeManager.disable_blocking.__wrapped__,
+    )
+    monkeypatch.setattr(
+        DnsPiholeManager,
+        "enable_blocking",
+        DnsPiholeManager.enable_blocking.__wrapped__,
+    )
 
     return DnsPiholeManager(auth_manager)
 
@@ -53,9 +65,7 @@ class TestAuthManager:
 
 
 class TestDnsPiholeManager:
-    def test_url_str(
-        self, dns_manager: DnsPiholeManager
-    ) -> None:
+    def test_url_str(self, dns_manager: DnsPiholeManager) -> None:
         assert dns_manager._url == API_URL + "/dns/blocking"
 
     @pytest.mark.parametrize("blocking, timer", [("disabled", 1), ("disabled", 999)])

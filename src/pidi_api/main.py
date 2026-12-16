@@ -1,7 +1,7 @@
-from fastapi import FastAPI, BackgroundTasks
+from fastapi import BackgroundTasks, FastAPI
 
+from pidi_api.models import ClientStatus, DisableRequest, DnsStatus, Settings
 from pidi_api.pihole_control import AuthManager, PiholeController
-from pidi_api.models import DisableRequest, DnsStatus, ClientStatus, Settings
 
 app = FastAPI()
 
@@ -49,7 +49,9 @@ def client_enable(client: str) -> ClientStatus:
 
 
 @app.get("/client/disable/{client}/{period}")
-async def client_disable(client: str, period: int, background_tasks: BackgroundTasks) -> ClientStatus:
+async def client_disable(
+    client: str, period: int, background_tasks: BackgroundTasks
+) -> ClientStatus:
     background_tasks.add_task(pihole_controller.increase_disable_period, client, period)
 
     return ClientStatus(
@@ -59,7 +61,9 @@ async def client_disable(client: str, period: int, background_tasks: BackgroundT
 
 
 @app.put("/disable")
-async def disable(request: DisableRequest, background_tasks: BackgroundTasks) -> DnsStatus | ClientStatus:
+async def disable(
+    request: DisableRequest, background_tasks: BackgroundTasks
+) -> DnsStatus | ClientStatus:
     if request.device and request.client is not None:
         background_tasks.add_task(
             pihole_controller.disable_client,
