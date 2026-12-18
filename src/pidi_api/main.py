@@ -1,28 +1,7 @@
-import logging
-import logging.config
-from pathlib import Path
-
-import yaml
 from fastapi import BackgroundTasks, FastAPI
 
 from pidi_api.models import ClientStatus, DisableRequest, DnsStatus, Settings
 from pidi_api.pihole_control import AuthManager, PiholeController
-
-LOGGING_CONFIG = "logging_docker.yaml" if Path(".docker").exists() else "logging.yaml"
-
-
-def _setup_logging() -> logging.Logger:
-    with open(LOGGING_CONFIG) as f:
-        config = yaml.safe_load(f)
-
-    logging.config.dictConfig(config)
-
-    return logging.getLogger(
-        getattr(__spec__, "parent", None) or Path(__file__).parent.name
-    )
-
-
-log = _setup_logging()
 
 app = FastAPI()
 
