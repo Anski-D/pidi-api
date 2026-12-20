@@ -30,7 +30,7 @@ def dns_disable(period: int) -> DnsStatus:
     return dns_manager.check_blocking()
 
 
-@app.get("/client/status/{client}")
+@app.get("/client/{client}/status")
 def client_status(client: str) -> ClientStatus:
     return ClientStatus(
         client=client,
@@ -38,7 +38,7 @@ def client_status(client: str) -> ClientStatus:
     )
 
 
-@app.get("/client/enable/{client}")
+@app.get("/client/{client}/enable")
 async def client_enable(client: str) -> ClientStatus:
     await pihole_controller.enable_client(client)
 
@@ -48,7 +48,7 @@ async def client_enable(client: str) -> ClientStatus:
     )
 
 
-@app.get("/client/disable/{client}/{period}")
+@app.get("/client/{client}/disable/{period}")
 async def client_disable(
     client: str, period: int, background_tasks: BackgroundTasks
 ) -> ClientStatus:
