@@ -25,7 +25,7 @@ def dns_enable() -> DnsStatus:
 
 @app.get("/dns/disable/{period}")
 def dns_disable(period: int) -> DnsStatus:
-    dns_manager.disable_blocking(period)
+    dns_manager.increase_disable_period(period)
 
     return dns_manager.check_blocking()
 
@@ -60,7 +60,7 @@ async def client_disable(
     )
 
 
-@app.put("/disable")
+@app.post("/disable")
 async def disable(
     request: DisableRequest, background_tasks: BackgroundTasks
 ) -> DnsStatus | ClientStatus:
@@ -76,6 +76,6 @@ async def disable(
             timer=pihole_controller.query_client_remaining_period(request.client),
         )
 
-    dns_manager.increase_disable_period(request.period)
+    dns_manager.disable_blocking(request.period)
 
     return dns_manager.check_blocking()
