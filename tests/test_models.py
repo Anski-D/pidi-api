@@ -1,6 +1,6 @@
 import pytest
 
-from pidi_api.utils import _check_client
+from pidi_api.models import _check_client
 
 
 class TestCheckClient:
