@@ -23,7 +23,7 @@ def dns_enable() -> DnsStatus:
     return dns_manager.check_blocking()
 
 
-@app.get("/dns/disable/{period}")
+@app.put("/dns/disable/{period}")
 def dns_disable(period: int) -> DnsStatus:
     dns_manager.increase_disable_period(period)
 
@@ -48,7 +48,7 @@ async def client_enable(client: str) -> ClientStatus:
     )
 
 
-@app.get("/client/{client}/disable/{period}")
+@app.put("/client/{client}/disable/{period}")
 async def client_disable(
     client: str, period: int, background_tasks: BackgroundTasks
 ) -> ClientStatus:
