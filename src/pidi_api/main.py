@@ -1,9 +1,15 @@
+import requests
 from fastapi import BackgroundTasks, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from pidi_api.models import ClientStatus, DisableRequest, DnsStatus, Settings
 from pidi_api.pihole_control import AuthManager, PiholeController
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+)
 
 settings = Settings()
 auth_manager = AuthManager(settings.api_url, settings.api_password)
@@ -79,3 +85,10 @@ async def disable(
     dns_manager.disable_blocking(request.period)
 
     return dns_manager.check_blocking()
+
+
+@app.get("/client/info")
+def client_info() -> dict:
+    request = requests.get(settings.api_url + "/info/client")
+
+    return request.json()
