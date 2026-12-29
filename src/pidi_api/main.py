@@ -1,4 +1,4 @@
-import requests
+import httpx2
 from fastapi import BackgroundTasks, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -89,6 +89,4 @@ async def disable(
 
 @app.get("/client/info")
 def client_info() -> dict:
-    request = requests.get(settings.api_url + "/info/client")
-
-    return request.json()
+    return httpx2.get(settings.api_url + "/info/client").json()
