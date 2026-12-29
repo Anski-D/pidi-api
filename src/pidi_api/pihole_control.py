@@ -1,18 +1,15 @@
 import asyncio
-import json
 import logging
 import time
 from abc import ABC
 from functools import wraps
 from typing import Protocol
 
-import requests
-import urllib3
+import httpx2
 
 from pidi_api.models import DnsStatus
 
 log = logging.getLogger(__name__)
-urllib3.disable_warnings()
 
 
 def requires_auth(func):
@@ -48,25 +45,22 @@ class AuthManager:
 
     @property
     def is_authenticated(self) -> bool:
-        response = requests.request(
-            "GET", self._url, headers=self.headers, verify=False
-        )
+        response = httpx2.get(self._url, headers=self.headers, verify=False)
 
         return response.status_code == 200
 
     def authenticate(self) -> None:
         log.info("Authenticating %s with Pihole API", self)
-        payload = {"password": self._password}
-        response = json.loads(
-            requests.request("POST", self._url, json=payload, verify=False).text
-        )
+        response = httpx2.post(
+            self._url, json={"password": self._password}, verify=False
+        ).json()
         self._sid = response["session"]["sid"]
         self._csrf = response["session"]["csrf"]
 
     @requires_auth
     def logout(self) -> None:
         log.info("Logging out of Pihole API")
-        requests.request("DELETE", self._url, headers=self.headers, verify=False)
+        httpx2.delete(self._url, headers=self.headers, verify=False)
 
 
 class Authable(Protocol):
@@ -93,15 +87,9 @@ class DnsPiholeManager(PiholeManager):
 
     @requires_auth
     def check_blocking(self) -> DnsStatus:
-        response = json.loads(
-            requests.request(
-                "GET",
-                self._url,
-                headers=self.auth_manager.headers,
-                json={},
-                verify=False,
-            ).text,
-        )
+        response = httpx2.get(
+            self._url, headers=self.auth_manager.headers, verify=False
+        ).json()
 
         return DnsStatus(
             blocking=response["blocking"] == "enabled",
@@ -111,16 +99,13 @@ class DnsPiholeManager(PiholeManager):
     @requires_auth
     def disable_blocking(self, period: float) -> None:
         log.info("Disabling blocking for %s minutes", round(period))
-        payload = DnsStatus(
-            blocking=False,
-            timer=60 * period,
-        )
-
-        requests.request(
-            "POST",
+        httpx2.post(
             self._url,
             headers=self.auth_manager.headers,
-            json=payload.model_dump(),
+            json=DnsStatus(
+                blocking=False,
+                timer=60 * period,
+            ).model_dump(),
             verify=False,
         )
 
@@ -136,15 +121,12 @@ class DnsPiholeManager(PiholeManager):
     @requires_auth
     def enable_blocking(self) -> None:
         log.info("Enabling blocking")
-        payload = {
-            "blocking": True,
-        }
-
-        requests.request(
-            "POST",
+        httpx2.post(
             self._url,
             headers=self.auth_manager.headers,
-            json=payload,
+            json={
+                "blocking": True,
+            },
             verify=False,
         )
 
@@ -166,14 +148,11 @@ class GroupPiholeManager(PiholeManager):
 
     @requires_auth
     def get_group_id(self) -> int:
-        response = json.loads(
-            requests.request(
-                "GET",
-                self._url + "/" + self._group_name,
-                headers=self.auth_manager.headers,
-                verify=False,
-            ).text,
-        )
+        response = httpx2.get(
+            self._url + "/" + self._group_name,
+            headers=self.auth_manager.headers,
+            verify=False,
+        ).json()
 
         if response["groups"]:
             return response["groups"][0]["id"]
@@ -184,19 +163,16 @@ class GroupPiholeManager(PiholeManager):
     def create_group(self) -> None:
         if not self.group_exists:
             log.info("Creating group %s", self._group_name)
-            requests.request(
-                "PUT",
+            httpx2.put(
                 self._url + "/" + self._group_name,
                 headers=self.auth_manager.headers,
-                json={},
                 verify=False,
             )
 
     @requires_auth
     def delete_group(self) -> None:
         log.info("Deleting group %s", self._group_name)
-        requests.request(
-            "DELETE",
+        httpx2.delete(
             self._url + "/" + self._group_name,
             headers=self.auth_manager.headers,
             verify=False,
@@ -220,35 +196,28 @@ class ClientPiholeManager(PiholeManager):
     @property
     @requires_auth
     def client_exists(self) -> bool:
-        response = json.loads(
-            requests.request(
-                "GET",
-                self._url + "/" + self._client,
-                headers=self.auth_manager.headers,
-                verify=False,
-            ).text,
-        )
+        response = httpx2.get(
+            self._url + "/" + self._client,
+            headers=self.auth_manager.headers,
+            verify=False,
+        ).json()
 
         return bool(response["clients"])
 
     @requires_auth
     def move_client_to_group(self) -> None:
         self._group_manager.create_group()
-        payload = {"groups": [self._group_manager.get_group_id()]}
-
-        requests.request(
-            "PUT",
+        httpx2.put(
             self._url + "/" + self._client,
             headers=self.auth_manager.headers,
-            json=payload,
+            json={"groups": [self._group_manager.get_group_id()]},
             verify=False,
         )
 
     @requires_auth
     def delete_client(self) -> None:
         log.debug("Deleting client %s from Pihole", self._client)
-        requests.request(
-            "DELETE",
+        httpx2.delete(
             self._url + "/" + self._client,
             headers=self.auth_manager.headers,
             verify=False,
